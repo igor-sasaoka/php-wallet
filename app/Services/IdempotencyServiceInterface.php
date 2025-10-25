@@ -46,7 +46,7 @@ interface IdempotencyServiceInterface
         int $userId,
         string $action,
         array $requestPayload,
-        $response,
+        array $outcomeMetadata,
         int $statusCode
     ): IdempotencyKey;
 

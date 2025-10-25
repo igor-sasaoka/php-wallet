@@ -61,8 +61,8 @@ class IdempotencyService implements IdempotencyServiceInterface
             throw new IdempotencyKeyExpiredException($key);
         }
 
-        // Return cached response
-        Log::info('Idempotency: Replaying cached response', [
+        // Return minimal outcome metadata instead of full response
+        Log::info('Idempotency: Handling duplicate request', [
             'key' => $key,
             'user_id' => $userId,
             'action' => $action,
@@ -72,7 +72,6 @@ class IdempotencyService implements IdempotencyServiceInterface
 
         return [
             'status_code' => $idempotencyKey->status_code,
-            'response_body' => $idempotencyKey->getResponse(),
             'is_replay' => true,
         ];
     }
@@ -85,11 +84,11 @@ class IdempotencyService implements IdempotencyServiceInterface
         int $userId,
         string $action,
         array $requestPayload,
-        $response,
+        array $outcomeMetadata,
         int $statusCode
     ): IdempotencyKey {
-        // Serialize response body
-        $responseBody = is_string($response) ? $response : json_encode($response);
+        // Store only minimal outcome metadata instead of full response
+        $responseBody = json_encode($outcomeMetadata);
 
         // Calculate expiration time
         $expirationHours = 24;

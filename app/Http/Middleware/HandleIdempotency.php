@@ -82,8 +82,8 @@ class HandleIdempotency
             Log::info('Idempotency check completed', ['cached_response' => $cachedResponse !== null]);
 
             if ($cachedResponse !== null) {
-                // Return cached response with replay header
-                return $this->replayResponse($cachedResponse, $expectsJson);
+                // Handle duplicate request with redirect approach
+                return $this->handleDuplicateRequest($cachedResponse);
             }
 
             // This is a new request - execute it
@@ -101,15 +101,16 @@ class HandleIdempotency
 
             // Capture response data
             $statusCode = $response->getStatusCode();
-            $responseBody = $this->serializeResponseBody($response, $expectsJson);
+            // Extract minimal outcome metadata instead of serializing full response
+            $outcomeMetadata = $this->extractOutcomeMetadata($response);
 
-            // Store idempotency key with response (outside transaction to avoid rollback on errors)
+            // Store idempotency key with minimal metadata (outside transaction to avoid rollback on errors)
             $this->idempotencyService->storeIdempotency(
                 $idempotencyKey,
                 $user->id,
                 $action,
                 $request->all(),
-                $responseBody,
+                $outcomeMetadata,
                 $statusCode
             );
 
@@ -185,211 +186,36 @@ class HandleIdempotency
     }
 
     /**
-     * Filter props to remove any that shouldn't be cached.
+     * Extract minimal outcome metadata from response.
      */
-    private function filterPropsForCaching(array $props): array
+    private function extractOutcomeMetadata(SymfonyResponse $response): array
     {
-        // Remove flash messages and other session-specific data
-        $filtered = $props;
-        unset($filtered['errors']);
-        unset($filtered['flash']);
-        
-        return $filtered;
+        return [
+            'status_code' => $response->getStatusCode(),
+            'success' => $response->getStatusCode() >= 200 && $response->getStatusCode() < 300
+        ];
     }
 
     /**
-     * Serialize response body for storage.
+     * Handle duplicate requests by redirecting to dashboard with appropriate message.
      */
-    private function serializeResponseBody(SymfonyResponse $response, bool $expectsJson): string
+    private function handleDuplicateRequest(array $cachedOutcome): SymfonyResponse
     {
-        // Handle Inertia responses
-        if ($response instanceof \Inertia\Response) {
-            // For Inertia responses, we only need to store the props, not the full response
-            $reflection = new \ReflectionClass($response);
-            $propsProperty = $reflection->getProperty('props');
-            $componentProperty = $reflection->getProperty('component');
-            $propsProperty->setAccessible(true);
-            $componentProperty->setAccessible(true);
-            $props = $propsProperty->getValue($response);
-            $component = $componentProperty->getValue($response);
-            
-            // Filter out any props that shouldn't be cached (like flash messages)
-            $filteredProps = $this->filterPropsForCaching($props);
-            
-            return json_encode([
-                'type' => 'inertia_props',
-                'component' => $component,
-                'props' => $filteredProps,
-                'status_code' => $response->getStatusCode(),
-            ]);
-        }
+        $statusCode = $cachedOutcome['status_code'];
         
-        // Handle redirect responses (Inertia.js)
-        if ($response instanceof \Illuminate\Http\RedirectResponse) {
-            // For redirects, we need to serialize the session data
-            $sessionData = [
-                'errors' => session('errors') ? session('errors')->toArray() : [],
-                'input' => session('_old_input', []),
-                'status' => session('status'),
-                'success' => session('success'),
-            ];
-            
-            return json_encode([
-                'type' => 'redirect',
-                'target_url' => $response->getTargetUrl(),
-                'status_code' => $response->getStatusCode(),
-                'session_data' => $sessionData,
-            ]);
-        }
-        
-        $content = $response->getContent();
-        
-        if ($expectsJson && $content) {
-            // For JSON responses, ensure we store valid JSON
-            $decoded = json_decode($content, true);
-            if (json_last_error() === JSON_ERROR_NONE) {
-                return json_encode($decoded);
-            }
-        }
-        
-        return $content ?? '';
-    }
-
-    /**
-     * Replay a cached response with appropriate headers.
-     */
-    private function replayResponse(array $cachedResponse, bool $expectsJson): SymfonyResponse
-    {
-        $statusCode = $cachedResponse['status_code'];
-        $responseBody = $cachedResponse['response_body'];
-
-        // Handle Inertia responses with cached props
-        if (is_string($responseBody)) {
-            $decodedBody = json_decode($responseBody, true);
-            if (is_array($decodedBody) && isset($decodedBody['type']) && $decodedBody['type'] === 'inertia_props') {
-                // Recreate the Inertia response with proper headers using cached props
-                $response = Inertia::render($decodedBody['component'], $decodedBody['props'])
-                    ->toResponse(app('request'));
-                
-                // Add replay header
-                return response($response->getContent(), $response->getStatusCode())
-                    ->header(config('idempotency.replay_header_name', 'X-Idempotency-Replay'), 'true');
-            }
-            
-            // Handle legacy Inertia responses (full JSON blobs)
-            if (is_array($decodedBody) && isset($decodedBody['type']) && $decodedBody['type'] === 'inertia') {
-                // Recreate the Inertia response with proper headers
-                $response = Inertia::render($decodedBody['component'], $decodedBody['props'])
-                    ->toResponse(app('request'));
-                
-                // Add replay header
-                return response($response->getContent(), $response->getStatusCode())
-                    ->header(config('idempotency.replay_header_name', 'X-Idempotency-Replay'), 'true');
-            }
-            
-            // Handle redirect responses
-            if (is_array($decodedBody) && isset($decodedBody['type']) && $decodedBody['type'] === 'redirect') {
-                // Restore session data
-                if (isset($decodedBody['session_data'])) {
-                    $sessionData = $decodedBody['session_data'];
-                    if (!empty($sessionData['errors'])) {
-                        session()->flash('errors', (object) $sessionData['errors']);
-                    }
-                    if (!empty($sessionData['input'])) {
-                        session()->flash('_old_input', $sessionData['input']);
-                    }
-                    if (!empty($sessionData['status'])) {
-                        session()->flash('status', $sessionData['status']);
-                    }
-                    if (!empty($sessionData['success'])) {
-                        session()->flash('success', $sessionData['success']);
-                    }
-                }
-                
-                $response = redirect($decodedBody['target_url']);
-                
-                // Add replay header
-                $response = $response->header(
-                    config('idempotency.replay_header_name', 'X-Idempotency-Replay'),
-                    'true'
-                );
-                
-                return $response;
-            }
-        }
-        
-        // Check if responseBody is already an array (legacy format that might be a redirect)
-        if (is_array($responseBody) && isset($responseBody['type']) && $responseBody['type'] === 'redirect') {
-            // Restore session data
-            if (isset($responseBody['session_data'])) {
-                $sessionData = $responseBody['session_data'];
-                if (!empty($sessionData['errors'])) {
-                    session()->flash('errors', (object) $sessionData['errors']);
-                }
-                if (!empty($sessionData['input'])) {
-                    session()->flash('_old_input', $sessionData['input']);
-                }
-                if (!empty($sessionData['status'])) {
-                    session()->flash('status', $sessionData['status']);
-                }
-                if (!empty($sessionData['success'])) {
-                    session()->flash('success', $sessionData['success']);
-                }
-            }
-            
-            $response = redirect($responseBody['target_url']);
-            
-            // Add replay header
-            $response = $response->header(
-                config('idempotency.replay_header_name', 'X-Idempotency-Replay'),
-                'true'
-            );
-            
-            return $response;
-        }
-        
-        // Handle legacy Inertia responses (full JSON blobs stored as arrays)
-        if (is_array($responseBody) && isset($responseBody['type']) && $responseBody['type'] === 'inertia') {
-            // Recreate the Inertia response with proper headers
-            $response = Inertia::render($responseBody['component'], $responseBody['props'])
-                ->toResponse(app('request'));
-            
-            // Add replay header
-            return response($response->getContent(), $response->getStatusCode())
-                ->header(config('idempotency.replay_header_name', 'X-Idempotency-Replay'), 'true');
-        }
-        
-        // For JSON responses, decode and re-encode to ensure proper format
-        if ($expectsJson && is_string($responseBody)) {
-            $decoded = json_decode($responseBody, true);
-            if (json_last_error() === JSON_ERROR_NONE) {
-                $response = response()->json($decoded, $statusCode);
-                $response = $response->header(
-                    config('idempotency.replay_header_name', 'X-Idempotency-Replay'),
-                    'true'
-                );
-            } else {
-                $response = response($responseBody, $statusCode);
-                $response = $response->header(
-                    config('idempotency.replay_header_name', 'X-Idempotency-Replay'),
-                    'true'
-                );
-            }
-        } else if (is_string($responseBody)) {
-            $response = response($responseBody, $statusCode);
-            $response = $response->header(
-                config('idempotency.replay_header_name', 'X-Idempotency-Replay'),
-                'true'
-            );
+        // Determine message based on outcome
+        if ($statusCode >= 200 && $statusCode < 300) {
+            $message = "Esta ação já foi processada anteriormente.";
+            $flashType = 'info';
         } else {
-            // Handle cases where responseBody is already an array (legacy format)
-            $response = response(json_encode($responseBody), $statusCode);
-            $response = $response->header(
-                config('idempotency.replay_header_name', 'X-Idempotency-Replay'),
-                'true'
-            );
+            $message = "Esta solicitação já foi tentada anteriormente.";
+            $flashType = 'warning';
         }
-
-        return $response;
+        
+        // Always redirect to dashboard with appropriate message
+        return redirect()
+            ->route('wallet.dashboard')
+            ->with($flashType, $message)
+            ->header(config('idempotency.replay_header_name', 'X-Idempotency-Replay'), 'true');
     }
 }
