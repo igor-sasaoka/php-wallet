@@ -24,7 +24,7 @@ class TransferRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'recipient_account' => ['required', 'string', 'exists:accounts,account_number'],
+            'recipient_account' => ['required', 'string'],
             'amount' => ['required', 'integer', 'min:100', 'max:1000000000'], // R$ 1.00 to R$ 10,000,000.00
             'description' => ['nullable', 'string', 'max:255'],
         ];

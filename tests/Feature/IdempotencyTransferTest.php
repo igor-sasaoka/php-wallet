@@ -171,7 +171,8 @@ class IdempotencyTransferTest extends TestCase
             'Idempotency-Key' => $this->idempotencyKey,
         ]);
 
-        $response1->assertStatus(422);
+        $response1->assertRedirect();
+        $response1->assertSessionHas('errors');
 
         // Second request with same key should return cached error
         $response2 = $this->actingAs($this->sender)->post('/wallet/transfer', [
@@ -182,7 +183,7 @@ class IdempotencyTransferTest extends TestCase
             'Idempotency-Key' => $this->idempotencyKey,
         ]);
 
-        $response2->assertStatus(422);
+        $response2->assertRedirect();
         $this->assertEquals('true', $response2->headers->get('X-Idempotency-Replay'));
     }
 

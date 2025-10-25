@@ -51,7 +51,7 @@ class WalletController extends Controller
     /**
      * Process a deposit.
      */
-    public function deposit(DepositRequest $request): RedirectResponse|JsonResponse
+    public function deposit(DepositRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         
@@ -80,7 +80,7 @@ class WalletController extends Controller
     /**
      * Process a transfer.
      */
-    public function transfer(TransferRequest $request): RedirectResponse|JsonResponse
+    public function transfer(TransferRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         

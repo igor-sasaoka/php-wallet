@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
-        $middleware->append(\App\Http\Middleware\HandleIdempotency::class);
+        // Register idempotency middleware as a named middleware
+        $middleware->alias([
+            'idempotency' => \App\Http\Middleware\HandleIdempotency::class,
+        ]);
 
         $middleware->web(append: [
             HandleAppearance::class,

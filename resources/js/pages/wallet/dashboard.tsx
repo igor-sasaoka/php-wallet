@@ -34,6 +34,24 @@ export default function Dashboard({
             <Head title="Painel da Carteira" />
 
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
+                {sessionStorage.getItem('successMessage') && (() => {
+                    const message = sessionStorage.getItem('successMessage');
+                    sessionStorage.removeItem('successMessage');
+                    return (
+                        <div className="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-800 dark:bg-green-900/30 dark:text-green-200">
+                            {message}
+                        </div>
+                    );
+                })()}
+                {sessionStorage.getItem('errorMessage') && (() => {
+                    const message = sessionStorage.getItem('errorMessage');
+                    sessionStorage.removeItem('errorMessage');
+                    return (
+                        <div className="mb-4 rounded-md bg-red-50 p-4 text-sm text-red-800 dark:bg-red-900/30 dark:text-red-200">
+                            {message}
+                        </div>
+                    );
+                })()}
                 {/* Top Section - Balance and Quick Actions */}
                 <div className="grid gap-4 md:grid-cols-3">
                     {/* Balance Card */}

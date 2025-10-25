@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react'; // Add this import
 import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import {
@@ -13,8 +14,9 @@ import { Label } from '@/components/ui/label';
 import { type Account, type BreadcrumbItem } from '@/types';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useState, useEffect } from 'react';
 import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
+import AlertError from '@/components/alert-error';
 
 interface DepositProps {
     account: Account;
@@ -22,6 +24,7 @@ interface DepositProps {
 
 export default function Deposit({ account }: DepositProps) {
     const [amountInReais, setAmountInReais] = useState('');
+    const [generalErrors, setGeneralErrors] = useState<string[]>([]);
 
     const { data, setData, post, processing, errors, reset } = useForm({
         amount: 0,
@@ -51,11 +54,19 @@ export default function Deposit({ account }: DepositProps) {
         onSuccess: () => {
             reset();
             setAmountInReais('');
+            setGeneralErrors([]);
         },
+        onError: (errors) => {
+            // Clear key and redirect to main page on error
+            setGeneralErrors([]);
+            router.visit('/wallet');
+        }
     });
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
+        // Clear previous general errors
+        setGeneralErrors([]);
         idempotentPost('/wallet/deposit', data);
     };
 
@@ -103,6 +114,12 @@ export default function Deposit({ account }: DepositProps) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
+                            {/* Display general errors */}
+                            {generalErrors.length > 0 && (
+                                <div className="mb-4">
+                                    <AlertError errors={generalErrors} />
+                                </div>
+                            )}
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="amount">

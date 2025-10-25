@@ -181,11 +181,7 @@ class IdempotencyDepositTest extends TestCase
         ], [
             'Idempotency-Key' => '550e8400-e29b-41d4-a716-446655440099',
         ]);
-
         $response->assertStatus(429);
-        $response->assertJson([
-            'message' => 'Too many requests. Please try again later.',
-        ]);
     }
 
     /**

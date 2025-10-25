@@ -119,14 +119,14 @@ class WalletService implements WalletServiceInterface
      * @param int $amount
      * @param string|null $description
      * @param Request $request
-     * @return RedirectResponse|JsonResponse
+     * @return RedirectResponse
      */
     public function processDeposit(
         Account $account,
         int $amount,
         ?string $description,
         Request $request
-    ): RedirectResponse|JsonResponse {
+    ): RedirectResponse {
         try {
             $this->ledgerService->createDeposit(
                 $account->id,
@@ -156,7 +156,7 @@ class WalletService implements WalletServiceInterface
      * @param int $amount
      * @param string|null $description
      * @param Request $request
-     * @return RedirectResponse|JsonResponse
+     * @return RedirectResponse
      */
     public function processTransfer(
         Account $fromAccount,
@@ -164,10 +164,9 @@ class WalletService implements WalletServiceInterface
         int $amount,
         ?string $description,
         Request $request
-    ): RedirectResponse|JsonResponse {
+    ): RedirectResponse {
         // Find recipient account
         $recipientAccount = $this->accountRepository->findByAccountNumber($recipientAccountNumber);
-        
         if (!$recipientAccount) {
             $error = 'Conta de destino não encontrada';
             return $this->handleAccountNotFoundException($error, $request);
@@ -214,14 +213,8 @@ class WalletService implements WalletServiceInterface
      * @param Request $request
      * @return RedirectResponse|JsonResponse
      */
-    private function handleAmountException(InvalidAmountException $e, Request $request): RedirectResponse|JsonResponse
+    private function handleAmountException(InvalidAmountException $e, Request $request): RedirectResponse
     {
-        if ($request->hasHeader('Idempotency-Key')) {
-            return response()->json([
-                'message' => $e->getMessage(),
-                'errors' => ['amount' => [$e->getMessage()]],
-            ], 422);
-        }
         return back()->withErrors(['amount' => $e->getMessage()])->withInput();
     }
 
@@ -232,14 +225,8 @@ class WalletService implements WalletServiceInterface
      * @param Request $request
      * @return RedirectResponse|JsonResponse
      */
-    private function handleInsufficientFundsException(string $error, Request $request): RedirectResponse|JsonResponse
+    private function handleInsufficientFundsException(string $error, Request $request): RedirectResponse
     {
-        if ($request->hasHeader('Idempotency-Key')) {
-            return response()->json([
-                'message' => $error,
-                'errors' => ['amount' => [$error]],
-            ], 422);
-        }
         return back()->withErrors(['amount' => $error])->withInput();
     }
 
@@ -250,14 +237,9 @@ class WalletService implements WalletServiceInterface
      * @param Request $request
      * @return RedirectResponse|JsonResponse
      */
-    private function handleAccountNotFoundException(string $error, Request $request): RedirectResponse|JsonResponse
+    private function handleAccountNotFoundException(string $error, Request $request): RedirectResponse
     {
-        if ($request->hasHeader('Idempotency-Key')) {
-            return response()->json([
-                'message' => $error,
-            ], 422);
-        }
-        return back()->withErrors(['error' => $error])->withInput();
+        return back()->withErrors(['recipient_account' => $error])->withInput();
     }
 
     /**
@@ -267,13 +249,8 @@ class WalletService implements WalletServiceInterface
      * @param Request $request
      * @return RedirectResponse|JsonResponse
      */
-    private function handleGeneralException(\Exception $e, Request $request): RedirectResponse|JsonResponse
+    private function handleGeneralException(\Exception $e, Request $request): RedirectResponse
     {
-        if ($request->hasHeader('Idempotency-Key')) {
-            return response()->json([
-                'message' => $e->getMessage(),
-            ], 422);
-        }
         return back()->withErrors(['error' => $e->getMessage()])->withInput();
     }
 }
