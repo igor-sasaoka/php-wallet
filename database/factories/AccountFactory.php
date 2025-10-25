@@ -19,6 +19,8 @@ class AccountFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'account_type' => 'user',
+            'status' => 'active',
         ];
     }
 

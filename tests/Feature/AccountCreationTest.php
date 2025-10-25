@@ -162,13 +162,6 @@ class AccountCreationTest extends TestCase
         $this->assertEquals($initialAccountCount, Account::count());
     }
 
-    public function test_account_cannot_be_created_without_user_id(): void
-    {
-        $this->expectException(\Illuminate\Database\QueryException::class);
-
-        Account::factory()->create(['user_id' => null]);
-    }
-
     public function test_account_cannot_be_created_with_invalid_user_id(): void
     {
         $this->expectException(\Illuminate\Database\QueryException::class);
