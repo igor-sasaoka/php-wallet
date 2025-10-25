@@ -24,14 +24,14 @@ export default function Dashboard({
 }: DashboardProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         {
-            title: 'Wallet Dashboard',
+            title: 'Painel da Carteira',
             href: '/wallet',
         },
     ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Wallet Dashboard" />
+            <Head title="Painel da Carteira" />
 
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 {/* Top Section - Balance and Quick Actions */}
@@ -39,14 +39,14 @@ export default function Dashboard({
                     {/* Balance Card */}
                     <Card className="md:col-span-1">
                         <CardHeader>
-                            <CardDescription>Current Balance</CardDescription>
+                            <CardDescription>Saldo Atual</CardDescription>
                             <CardTitle className="text-3xl">
                                 {account.formatted_balance}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm text-muted-foreground">
-                                Account: {account.account_number}
+                                Conta: {account.account_number}
                             </p>
                             <p className="text-sm text-muted-foreground">
                                 Status:{' '}
@@ -60,16 +60,16 @@ export default function Dashboard({
                     {/* Quick Actions */}
                     <Card className="md:col-span-2">
                         <CardHeader>
-                            <CardTitle>Quick Actions</CardTitle>
+                            <CardTitle>Ações Rápidas</CardTitle>
                             <CardDescription>
-                                Manage your wallet
+                                Gerencie sua carteira
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex gap-4">
                             <Link href="/wallet/deposit" className="flex-1">
                                 <Button className="w-full" size="lg">
                                     <PlusCircle />
-                                    Deposit Money
+                                    Depositar Dinheiro
                                 </Button>
                             </Link>
                             <Link href="/wallet/transfer" className="flex-1">
@@ -79,7 +79,7 @@ export default function Dashboard({
                                     size="lg"
                                 >
                                     <Send />
-                                    Transfer Money
+                                    Transferir Dinheiro
                                 </Button>
                             </Link>
                         </CardContent>
@@ -91,14 +91,14 @@ export default function Dashboard({
                     <CardHeader>
                         <div className="flex items-center justify-between">
                             <div>
-                                <CardTitle>Recent Transactions</CardTitle>
+                                <CardTitle>Transações Recentes</CardTitle>
                                 <CardDescription>
-                                    Your latest activity
+                                    Sua atividade mais recente
                                 </CardDescription>
                             </div>
                             <Link href="/wallet/transactions">
                                 <Button variant="ghost" size="sm">
-                                    View All
+                                    Ver Todos
                                 </Button>
                             </Link>
                         </div>
@@ -107,10 +107,10 @@ export default function Dashboard({
                         {recentTransactions.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-12 text-center">
                                 <p className="text-muted-foreground">
-                                    No transactions yet
+                                    Nenhuma transação ainda
                                 </p>
                                 <p className="text-sm text-muted-foreground">
-                                    Start by making a deposit
+                                    Comece fazendo um depósito
                                 </p>
                             </div>
                         ) : (
@@ -139,10 +139,10 @@ export default function Dashboard({
                                                 <p className="font-medium">
                                                     {transaction.type ===
                                                     'deposit'
-                                                        ? 'Deposit'
+                                                        ? 'Depósito'
                                                         : transaction.is_debit
-                                                          ? 'Transfer Received'
-                                                          : 'Transfer Sent'}
+                                                          ? 'Transferência Recebida'
+                                                          : 'Transferência Enviada'}
                                                 </p>
                                                 <p className="text-sm text-muted-foreground">
                                                     {transaction.date}

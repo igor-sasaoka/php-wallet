@@ -29,11 +29,11 @@ export default function Deposit({ account }: DepositProps) {
 
     const breadcrumbs: BreadcrumbItem[] = [
         {
-            title: 'Wallet',
+            title: 'Carteira',
             href: '/wallet',
         },
         {
-            title: 'Deposit',
+            title: 'Depositar',
             href: '/wallet/deposit',
         },
     ];
@@ -57,7 +57,7 @@ export default function Deposit({ account }: DepositProps) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Deposit Money" />
+            <Head title="Depositar Dinheiro" />
 
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="flex items-center gap-2">
@@ -67,9 +67,9 @@ export default function Deposit({ account }: DepositProps) {
                         </Button>
                     </Link>
                     <div>
-                        <h1 className="text-2xl font-bold">Deposit Money</h1>
+                        <h1 className="text-2xl font-bold">Depositar Dinheiro</h1>
                         <p className="text-sm text-muted-foreground">
-                            Add funds to your wallet
+                            Adicione fundos à sua carteira
                         </p>
                     </div>
                 </div>
@@ -78,14 +78,14 @@ export default function Deposit({ account }: DepositProps) {
                     {/* Account Info */}
                     <Card>
                         <CardHeader>
-                            <CardDescription>Current Balance</CardDescription>
+                            <CardDescription>Saldo Atual</CardDescription>
                             <CardTitle className="text-2xl">
                                 {account.formatted_balance}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm text-muted-foreground">
-                                Account: {account.account_number}
+                                Conta: {account.account_number}
                             </p>
                         </CardContent>
                     </Card>
@@ -93,23 +93,23 @@ export default function Deposit({ account }: DepositProps) {
                     {/* Deposit Form */}
                     <Card className="md:col-span-2">
                         <CardHeader>
-                            <CardTitle>Deposit Details</CardTitle>
+                            <CardTitle>Detalhes do Depósito</CardTitle>
                             <CardDescription>
-                                Enter the amount you want to deposit
+                                Informe o valor que deseja depositar
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="amount">
-                                        Amount (R$)
+                                        Valor (R$)
                                     </Label>
                                     <Input
                                         id="amount"
                                         type="number"
                                         step="0.01"
                                         min="1.00"
-                                        placeholder="0.00"
+                                        placeholder="0,00"
                                         value={amountInReais}
                                         onChange={(e) =>
                                             handleAmountChange(e.target.value)
@@ -123,13 +123,13 @@ export default function Deposit({ account }: DepositProps) {
                                         </p>
                                     )}
                                     <p className="text-xs text-muted-foreground">
-                                        Minimum deposit: R$ 1,00
+                                        Depósito mínimo: R$ 1,00
                                     </p>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="description">
-                                        Description (optional)
+                                        Descrição (opcional)
                                     </Label>
                                     <Input
                                         id="description"

@@ -28,18 +28,18 @@ export default function Transactions({
 }: TransactionsProps) {
     const breadcrumbs: BreadcrumbItem[] = [
         {
-            title: 'Wallet',
+            title: 'Carteira',
             href: '/wallet',
         },
         {
-            title: 'Transactions',
+            title: 'Transações',
             href: '/wallet/transactions',
         },
     ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Transaction History" />
+            <Head title="Histórico de Transações" />
 
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="flex items-center gap-2">
@@ -50,15 +50,15 @@ export default function Transactions({
                     </Link>
                     <div className="flex-1">
                         <h1 className="text-2xl font-bold">
-                            Transaction History
+                            Histórico de Transações
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            View all your wallet activity
+                            Veja toda a atividade da sua carteira
                         </p>
                     </div>
                     <div className="text-right">
                         <p className="text-sm text-muted-foreground">
-                            Current Balance
+                            Saldo Atual
                         </p>
                         <p className="text-xl font-bold">
                             {account.formatted_balance}
@@ -68,24 +68,24 @@ export default function Transactions({
 
                 <Card className="flex-1">
                     <CardHeader>
-                        <CardTitle>All Transactions</CardTitle>
+                        <CardTitle>Todas as Transações</CardTitle>
                         <CardDescription>
                             {transactions.total > 0
-                                ? `Showing ${transactions.from} to ${transactions.to} of ${transactions.total} transactions`
-                                : 'No transactions found'}
+                                ? `Mostrando ${transactions.from} a ${transactions.to} de ${transactions.total} transações`
+                                : 'Nenhuma transação encontrada'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {transactions.data.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-12 text-center">
                                 <p className="text-muted-foreground">
-                                    No transactions yet
+                                    Nenhuma transação ainda
                                 </p>
                                 <p className="text-sm text-muted-foreground">
-                                    Start by making a deposit
+                                    Comece fazendo um depósito
                                 </p>
                                 <Link href="/wallet/deposit" className="mt-4">
-                                    <Button>Make a Deposit</Button>
+                                    <Button>Fazer um Depósito</Button>
                                 </Link>
                             </div>
                         ) : (
@@ -116,10 +116,10 @@ export default function Transactions({
                                                         <p className="font-medium">
                                                             {transaction.type ===
                                                             'deposit'
-                                                                ? 'Deposit'
+                                                                ? 'Depósito'
                                                                 : transaction.is_debit
-                                                                  ? 'Transfer Received'
-                                                                  : 'Transfer Sent'}
+                                                                  ? 'Transferência Recebida'
+                                                                  : 'Transferência Enviada'}
                                                         </p>
                                                         {transaction.description && (
                                                             <span className="text-sm text-muted-foreground">
@@ -175,7 +175,7 @@ export default function Transactions({
                                 {transactions.last_page > 1 && (
                                     <div className="mt-6 flex items-center justify-between border-t pt-4">
                                         <p className="text-sm text-muted-foreground">
-                                            Page {transactions.current_page} of{' '}
+                                            Página {transactions.current_page} de{' '}
                                             {transactions.last_page}
                                         </p>
                                         <div className="flex gap-2">

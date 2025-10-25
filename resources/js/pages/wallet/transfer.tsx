@@ -30,11 +30,11 @@ export default function Transfer({ account }: TransferProps) {
 
     const breadcrumbs: BreadcrumbItem[] = [
         {
-            title: 'Wallet',
+            title: 'Carteira',
             href: '/wallet',
         },
         {
-            title: 'Transfer',
+            title: 'Transferir',
             href: '/wallet/transfer',
         },
     ];
@@ -60,7 +60,7 @@ export default function Transfer({ account }: TransferProps) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Transfer Money" />
+            <Head title="Transferir Dinheiro" />
 
             <div className="flex h-full flex-1 flex-col gap-4 p-4">
                 <div className="flex items-center gap-2">
@@ -70,9 +70,9 @@ export default function Transfer({ account }: TransferProps) {
                         </Button>
                     </Link>
                     <div>
-                        <h1 className="text-2xl font-bold">Transfer Money</h1>
+                        <h1 className="text-2xl font-bold">Transferir Dinheiro</h1>
                         <p className="text-sm text-muted-foreground">
-                            Send money to another account
+                            Envie dinheiro para outra conta
                         </p>
                     </div>
                 </div>
@@ -81,17 +81,17 @@ export default function Transfer({ account }: TransferProps) {
                     {/* Account Info */}
                     <Card>
                         <CardHeader>
-                            <CardDescription>Available Balance</CardDescription>
+                            <CardDescription>Saldo Disponível</CardDescription>
                             <CardTitle className="text-2xl">
                                 {account.formatted_balance}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm text-muted-foreground">
-                                Account: {account.account_number}
+                                Conta: {account.account_number}
                             </p>
                             <p className="mt-2 text-xs text-muted-foreground">
-                                Maximum transfer: R${' '}
+                                Transferência máxima: R${' '}
                                 {maxAmount.toLocaleString('pt-BR', {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2,
@@ -103,21 +103,21 @@ export default function Transfer({ account }: TransferProps) {
                     {/* Transfer Form */}
                     <Card className="md:col-span-2">
                         <CardHeader>
-                            <CardTitle>Transfer Details</CardTitle>
+                            <CardTitle>Detalhes da Transferência</CardTitle>
                             <CardDescription>
-                                Enter recipient and transfer amount
+                                Informe o destinatário e o valor da transferência
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="recipient_account">
-                                        Recipient Account Number
+                                        Número da Conta do Destinatário
                                     </Label>
                                     <Input
                                         id="recipient_account"
                                         type="text"
-                                        placeholder="e.g., USER_123456"
+                                        placeholder="ex., USUARIO_123456"
                                         value={data.recipient_account}
                                         onChange={(e) =>
                                             setData(
@@ -136,14 +136,13 @@ export default function Transfer({ account }: TransferProps) {
                                         </p>
                                     )}
                                     <p className="text-xs text-muted-foreground">
-                                        Enter the account number of the
-                                        recipient
+                                        Informe o número da conta do destinatário
                                     </p>
                                 </div>
 
                                 <div className="space-y-2">
                                     <Label htmlFor="amount">
-                                        Amount (R$)
+                                        Valor (R$)
                                     </Label>
                                     <Input
                                         id="amount"
@@ -151,7 +150,7 @@ export default function Transfer({ account }: TransferProps) {
                                         step="0.01"
                                         min="1.00"
                                         max={maxAmount}
-                                        placeholder="0.00"
+                                        placeholder="0,00"
                                         value={amountInReais}
                                         onChange={(e) =>
                                             handleAmountChange(e.target.value)
@@ -165,7 +164,7 @@ export default function Transfer({ account }: TransferProps) {
                                         </p>
                                     )}
                                     <p className="text-xs text-muted-foreground">
-                                        Minimum: R$ 1,00 | Maximum: R${' '}
+                                        Mínimo: R$ 1,00 | Máximo: R${' '}
                                         {maxAmount.toLocaleString('pt-BR', {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2,
@@ -175,12 +174,12 @@ export default function Transfer({ account }: TransferProps) {
 
                                 <div className="space-y-2">
                                     <Label htmlFor="description">
-                                        Description (optional)
+                                        Descrição (opcional)
                                     </Label>
                                     <Input
                                         id="description"
                                         type="text"
-                                        placeholder="e.g., Payment for services"
+                                        placeholder="ex., Pagamento por serviços"
                                         value={data.description}
                                         onChange={(e) =>
                                             setData(
@@ -209,7 +208,7 @@ export default function Transfer({ account }: TransferProps) {
                                     >
                                         {processing
                                             ? 'Processing...'
-                                            : 'Transfer Money'}
+                                            : 'Transferir Dinheiro'}
                                     </Button>
                                     <Link href="/wallet" className="flex-1">
                                         <Button
@@ -217,7 +216,7 @@ export default function Transfer({ account }: TransferProps) {
                                             variant="outline"
                                             className="w-full"
                                         >
-                                            Cancel
+                                            Cancelar
                                         </Button>
                                     </Link>
                                 </div>

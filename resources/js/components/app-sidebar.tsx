@@ -17,22 +17,22 @@ import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Wallet',
+        title: 'Carteira',
         href: '/wallet',
         icon: Wallet,
     },
     {
-        title: 'Deposit',
+        title: 'Depositar',
         href: '/wallet/deposit',
         icon: PlusCircle,
     },
     {
-        title: 'Transfer',
+        title: 'Transferir',
         href: '/wallet/transfer',
         icon: Send,
     },
     {
-        title: 'Transactions',
+        title: 'Transações',
         href: '/wallet/transactions',
         icon: History,
     },
