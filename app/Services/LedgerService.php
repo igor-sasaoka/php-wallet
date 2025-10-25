@@ -13,7 +13,7 @@ use App\Repositories\LedgerEntryRepository;
 use App\Repositories\LedgerTransactionRepository;
 use Illuminate\Support\Facades\DB;
 
-class LedgerService
+class LedgerService implements LedgerServiceInterface
 {
     public function __construct(
         private LedgerTransactionRepository $transactionRepo,

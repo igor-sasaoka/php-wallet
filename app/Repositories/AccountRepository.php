@@ -34,6 +34,39 @@ class AccountRepository implements AccountRepositoryInterface
     }
 
     /**
+     * Find an account by user ID.
+     *
+     * @param int $userId
+     * @return Account|null
+     */
+    public function findByUserId(int $userId): ?Account
+    {
+        return Account::where('user_id', $userId)->first();
+    }
+
+    /**
+     * Find an account by user ID or fail.
+     *
+     * @param int $userId
+     * @return Account
+     */
+    public function findByUserIdOrFail(int $userId): Account
+    {
+        return Account::where('user_id', $userId)->firstOrFail();
+    }
+
+    /**
+     * Get fresh account data to avoid stale cached relationships.
+     *
+     * @param int $userId
+     * @return Account
+     */
+    public function getFreshAccount(int $userId): Account
+    {
+        return Account::where('user_id', $userId)->first();
+    }
+
+    /**
      * Create or get the system account.
      *
      * @return Account

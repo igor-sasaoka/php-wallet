@@ -7,7 +7,7 @@ use App\Repositories\AccountRepositoryInterface;
 use App\Repositories\UserRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
-class UserService
+class UserService implements UserServiceInterface
 {
     /**
      * Create a new UserService instance.

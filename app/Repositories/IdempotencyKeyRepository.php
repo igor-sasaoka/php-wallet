@@ -5,7 +5,7 @@ namespace App\Repositories;
 use App\Models\IdempotencyKey;
 use Illuminate\Support\Carbon;
 
-class IdempotencyKeyRepository
+class IdempotencyKeyRepository implements IdempotencyKeyRepositoryInterface
 {
     /**
      * Find an idempotency key by key and user ID.

@@ -9,7 +9,7 @@ use App\Repositories\IdempotencyKeyRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-class IdempotencyService
+class IdempotencyService implements IdempotencyServiceInterface
 {
     public function __construct(
         private IdempotencyKeyRepository $repository

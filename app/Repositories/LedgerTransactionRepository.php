@@ -5,7 +5,7 @@ namespace App\Repositories;
 use App\Models\LedgerTransaction;
 use Illuminate\Support\Collection;
 
-class LedgerTransactionRepository
+class LedgerTransactionRepository implements LedgerTransactionRepositoryInterface
 {
     /**
      * Create a new ledger transaction.

@@ -24,6 +24,30 @@ interface AccountRepositoryInterface
     public function findByAccountNumber(string $accountNumber): ?Account;
 
     /**
+     * Find an account by user ID.
+     *
+     * @param int $userId
+     * @return Account|null
+     */
+    public function findByUserId(int $userId): ?Account;
+
+    /**
+     * Find an account by user ID or fail.
+     *
+     * @param int $userId
+     * @return Account
+     */
+    public function findByUserIdOrFail(int $userId): Account;
+
+    /**
+     * Get fresh account data to avoid stale cached relationships.
+     *
+     * @param int $userId
+     * @return Account
+     */
+    public function getFreshAccount(int $userId): Account;
+
+    /**
      * Lock a single account for update within a transaction.
      *
      * @param int $accountId
