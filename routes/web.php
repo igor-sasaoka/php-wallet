@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -11,9 +12,16 @@ Route::get('/', function () {
 })->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    // Wallet routes
+    Route::prefix('wallet')->name('wallet.')->group(function () {
+        Route::get('/', [WalletController::class, 'index'])->name('dashboard');
+        Route::get('/deposit', [WalletController::class, 'depositForm'])->name('deposit');
+        Route::post('/deposit', [WalletController::class, 'deposit'])->name('deposit.store');
+        Route::get('/transfer', [WalletController::class, 'transferForm'])->name('transfer');
+        Route::post('/transfer', [WalletController::class, 'transfer'])->name('transfer.store');
+        Route::get('/transactions', [WalletController::class, 'transactions'])->name('transactions.index');
+        Route::get('/transactions/{transaction}', [WalletController::class, 'show'])->name('transactions.show');
+    });
 });
 
 require __DIR__.'/settings.php';

@@ -10,32 +10,35 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-react';
+import { Wallet, PlusCircle, Send, History } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Wallet',
+        href: '/wallet',
+        icon: Wallet,
+    },
+    {
+        title: 'Deposit',
+        href: '/wallet/deposit',
+        icon: PlusCircle,
+    },
+    {
+        title: 'Transfer',
+        href: '/wallet/transfer',
+        icon: Send,
+    },
+    {
+        title: 'Transactions',
+        href: '/wallet/transactions',
+        icon: History,
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
     return (
@@ -44,7 +47,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href="/wallet" prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

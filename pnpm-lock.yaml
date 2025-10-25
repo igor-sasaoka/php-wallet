@@ -164,12 +164,6 @@ importers:
         specifier: ^1.29.1
         version: 1.30.2
 
-  ':/home/sasa/.local/share/pnpm/.tools/@pnpm+linux-x64/10.19.0_tmp_14869':
-    dependencies:
-      '@pnpm/linux-x64':
-        specifier: 10.19.0
-        version: 10.19.0
-
 packages:
 
   '@babel/code-frame@7.27.1':
@@ -531,12 +525,6 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
-
-  '@pnpm/linux-x64@10.19.0':
-    resolution: {integrity: sha512-KYMDSGxztVWOJ2Z7Gx855N6UGUiJSvP6RL2NLOXDDR4bp2P+3oPAGpqv5rNH68UPlTOCXf9eUqxM70nEqoc0eQ==}
-    cpu: [x64]
-    os: [linux]
-    hasBin: true
 
   '@radix-ui/number@1.1.1':
     resolution: {integrity: sha512-MkKCwxlXTgz6CFoJx3pCwn07GKp36+aZyu/u2Ln2VrA5DcdyCZkASEDBTd8x5whTQQL5CiYf4prXKLcgQdv29g==}
@@ -3073,8 +3061,6 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
-
-  '@pnpm/linux-x64@10.19.0': {}
 
   '@radix-ui/number@1.1.1': {}
 

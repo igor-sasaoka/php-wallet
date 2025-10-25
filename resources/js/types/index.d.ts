@@ -41,3 +41,50 @@ export interface User {
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
 }
+
+export interface Account {
+    id: number;
+    account_number: string;
+    balance: number;
+    formatted_balance: string;
+    status: 'active' | 'suspended' | 'closed';
+}
+
+export interface Transaction {
+    id: number;
+    type: 'deposit' | 'transfer';
+    amount: number;
+    formatted_amount: string;
+    is_debit: boolean;
+    date: string;
+    timestamp: string;
+    description?: string;
+    counterparty?: {
+        account_number: string;
+        name?: string;
+    };
+    metadata?: Record<string, unknown>;
+    entries?: LedgerEntry[];
+}
+
+export interface LedgerEntry {
+    account_id: number;
+    account_number: string;
+    amount: number;
+    formatted_amount: string;
+}
+
+export interface PaginatedData<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number;
+    to: number;
+    links: Array<{
+        url: string | null;
+        label: string;
+        active: boolean;
+    }>;
+}
