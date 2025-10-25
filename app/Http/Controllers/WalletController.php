@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InsufficientFundsException;
+use App\Exceptions\InvalidAmountException;
+use App\Exceptions\AccountNotFoundException;
+use App\Exceptions\InvalidAccountStatusException;
 use App\Http\Requests\Wallet\DepositRequest;
 use App\Http\Requests\Wallet\TransferRequest;
 use App\Models\Account;
 use App\Services\LedgerService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -65,13 +70,16 @@ class WalletController extends Controller
     /**
      * Process a deposit.
      */
-    public function deposit(DepositRequest $request): RedirectResponse
+    public function deposit(DepositRequest $request): RedirectResponse|JsonResponse
     {
+        $validated = $request->validated();
+        
+        // Get fresh account data to avoid stale cached relationships
+        $userAccount = Account::where('user_id', $request->user()->id)->first();
+        
         try {
-            $validated = $request->validated();
-            
-            $transaction = $this->ledgerService->createDeposit(
-                $request->user()->account->id,
+            $this->ledgerService->createDeposit(
+                $userAccount->id,
                 $validated['amount'],
                 [
                     'description' => $validated['description'] ?? null,
@@ -81,11 +89,24 @@ class WalletController extends Controller
             return redirect()
                 ->route('wallet.dashboard')
                 ->with('success', 'Depósito realizado com sucesso!');
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', 'Erro ao processar depósito: ' . $e->getMessage());
+                
+        } catch (InvalidAmountException $e) {
+            // Return JSON for idempotency middleware to cache properly
+            if ($request->hasHeader('Idempotency-Key')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => ['amount' => [$e->getMessage()]],
+                ], 422);
+            }
+            return back()->withErrors(['amount' => $e->getMessage()])->withInput();
+            
+        } catch (AccountNotFoundException | InvalidAccountStatusException $e) {
+            if ($request->hasHeader('Idempotency-Key')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+            return back()->withErrors(['error' => $e->getMessage()])->withInput();
         }
     }
 
@@ -107,16 +128,31 @@ class WalletController extends Controller
     /**
      * Process a transfer.
      */
-    public function transfer(TransferRequest $request): RedirectResponse
+    public function transfer(TransferRequest $request): RedirectResponse|JsonResponse
     {
+        $validated = $request->validated();
+        
+        // Find recipient account
+        $recipientAccount = Account::where('account_number', $validated['recipient_account'])->firstOrFail();
+        
+        // Check insufficient funds BEFORE starting transaction (for proper idempotency caching)
+        // Get fresh account data to avoid stale cached relationships
+        $userAccount = Account::where('user_id', $request->user()->id)->first();
+        
+        if (!$userAccount || $userAccount->balance < $validated['amount']) {
+            $error = 'Saldo insuficiente para esta transferência';
+            if ($request->hasHeader('Idempotency-Key')) {
+                return response()->json([
+                    'message' => $error,
+                    'errors' => ['amount' => [$error]],
+                ], 422);
+            }
+            return back()->withErrors(['amount' => $error])->withInput();
+        }
+        
         try {
-            $validated = $request->validated();
-            
-            // Find recipient account
-            $recipientAccount = Account::where('account_number', $validated['recipient_account'])->firstOrFail();
-            
-            $transaction = $this->ledgerService->createTransfer(
-                $request->user()->account->id,
+            $this->ledgerService->createTransfer(
+                $userAccount->id, // Use the fresh account instance
                 $recipientAccount->id,
                 $validated['amount'],
                 [
@@ -128,11 +164,34 @@ class WalletController extends Controller
             return redirect()
                 ->route('wallet.dashboard')
                 ->with('success', 'Transferência realizada com sucesso!');
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', 'Erro ao processar transferência: ' . $e->getMessage());
+                
+        } catch (InsufficientFundsException $e) {
+            // This should not happen due to pre-check, but handle just in case
+            $error = 'Saldo insuficiente para esta transferência';
+            if ($request->hasHeader('Idempotency-Key')) {
+                return response()->json([
+                    'message' => $error,
+                    'errors' => ['amount' => [$error]],
+                ], 422);
+            }
+            return back()->withErrors(['amount' => $error])->withInput();
+            
+        } catch (InvalidAmountException $e) {
+            if ($request->hasHeader('Idempotency-Key')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'errors' => ['amount' => [$e->getMessage()]],
+                ], 422);
+            }
+            return back()->withErrors(['amount' => $e->getMessage()])->withInput();
+            
+        } catch (AccountNotFoundException | InvalidAccountStatusException $e) {
+            if ($request->hasHeader('Idempotency-Key')) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                ], 422);
+            }
+            return back()->withErrors(['error' => $e->getMessage()])->withInput();
         }
     }
 

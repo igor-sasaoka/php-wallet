@@ -30,6 +30,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         $this->configureActions();
         $this->configureViews();
+        $this->configureRedirects();
         $this->configureRateLimiting();
     }
 
@@ -71,6 +72,14 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
 
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/confirm-password'));
+    }
+
+    /**
+     * Configure Fortify redirects.
+     */
+    private function configureRedirects(): void
+    {
+        Fortify::redirects('home', 'dashboard');
     }
 
     /**

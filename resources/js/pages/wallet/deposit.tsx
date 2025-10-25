@@ -14,6 +14,7 @@ import { type Account, type BreadcrumbItem } from '@/types';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 
 interface DepositProps {
     account: Account;
@@ -45,14 +46,17 @@ export default function Deposit({ account }: DepositProps) {
         setData('amount', Math.round(numValue * 100));
     };
 
+    const { post: idempotentPost } = useIdempotencyKey({
+        action: 'deposit',
+        onSuccess: () => {
+            reset();
+            setAmountInReais('');
+        },
+    });
+
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        post('/wallet/deposit', {
-            onSuccess: () => {
-                reset();
-                setAmountInReais('');
-            },
-        });
+        idempotentPost('/wallet/deposit', data);
     };
 
     return (

@@ -81,14 +81,8 @@ class TransferRequest extends FormRequest
                 );
             }
 
-            // Check if user has sufficient balance
-            $userAccount = $this->user()->account;
-            if ($userAccount && $userAccount->balance < $this->amount) {
-                $validator->errors()->add(
-                    'amount',
-                    'Saldo insuficiente para esta transferência'
-                );
-            }
+            // NOTE: Insufficient funds check moved to controller to properly handle
+            // idempotency caching and avoid race conditions
         });
     }
 }

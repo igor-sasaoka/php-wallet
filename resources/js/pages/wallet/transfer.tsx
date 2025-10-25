@@ -14,6 +14,7 @@ import { type Account, type BreadcrumbItem } from '@/types';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
+import { useIdempotencyKey } from '@/hooks/use-idempotency-key';
 
 interface TransferProps {
     account: Account;
@@ -46,14 +47,17 @@ export default function Transfer({ account }: TransferProps) {
         setData('amount', Math.round(numValue * 100));
     };
 
+    const { post: idempotentPost } = useIdempotencyKey({
+        action: 'transfer',
+        onSuccess: () => {
+            reset();
+            setAmountInReais('');
+        },
+    });
+
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        post('/wallet/transfer', {
-            onSuccess: () => {
-                reset();
-                setAmountInReais('');
-            },
-        });
+        idempotentPost('/wallet/transfer', data);
     };
 
     const maxAmount = account.balance / 100;
