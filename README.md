@@ -17,7 +17,7 @@ Sistema de carteira digital desenvolvido em PHP com Laravel e React.
 ### 1. Clonar Repositório
 
 ```bash
-git clone <repository-url>
+git clone git@github.com:igor-sasaoka/php-wallet.git
 cd php-wallet
 ```
 
